@@ -11,24 +11,20 @@ public class RepairCostComponent extends Component {
 
 	public static final int componentId = ComponentData.get("minecraft:repair_cost");
 
-	public int repairCost;
+	// Basic RepairCostComponent VARINT
+
+	public int varintValue;
 
 	public int id() {
 		return componentId;
 	}
 
 	public void toBytes(MCOutputStream out) throws IOException {
-		out.writeVarInt(repairCost);
+		out.writeVarInt(varintValue);
 	}
 
 	public void fromBytes(MCInputStream in) throws IOException {
-		repairCost = in.readVarInt();
-	}
-
-	public RepairCostComponent copy() {
-		RepairCostComponent c = new RepairCostComponent();
-		c.repairCost = repairCost;
-		return c;
+		varintValue = in.readVarInt();
 	}
 
 }

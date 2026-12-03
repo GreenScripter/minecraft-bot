@@ -12,9 +12,20 @@ public class LodestoneTrackerComponent extends Component {
 
 	public static final int componentId = ComponentData.get("minecraft:lodestone_tracker");
 
-	public boolean hasGlobalPosition;
-	public String dimension;
-	public Position position;
+	// Composite LodestoneTrackerComponent -> {
+	//   Optional ? [Referenced ? (net/minecraft/core/GlobalPos.STREAM_CODEC) [
+	//     Composite ? -> {
+	//       Basic ? UTF8
+	//       Basic ? BLOCKPOS
+	//     }
+	//   ]]
+	//   Basic ? BOOL
+	// }
+
+	public boolean targetPresent;
+	public String targetDimension;
+	public Position targetPos;
+
 	public boolean tracked;
 
 	public int id() {
@@ -22,30 +33,21 @@ public class LodestoneTrackerComponent extends Component {
 	}
 
 	public void toBytes(MCOutputStream out) throws IOException {
-		out.writeBoolean(hasGlobalPosition);
-		if (hasGlobalPosition) {
-			out.writeString(dimension);
-			out.writePosition(position);
+		out.writeBoolean(targetPresent);
+		if (targetPresent) {
+			out.writeString(targetDimension);
+			out.writePosition(targetPos);
 		}
 		out.writeBoolean(tracked);
 	}
 
 	public void fromBytes(MCInputStream in) throws IOException {
-		hasGlobalPosition = in.readBoolean();
-		if (hasGlobalPosition) {
-			dimension = in.readString();
-			position = in.readPosition();
+		targetPresent = in.readBoolean();
+		if (targetPresent) {
+			targetDimension = in.readString();
+			targetPos = in.readPosition();
 		}
 		tracked = in.readBoolean();
-	}
-
-	public LodestoneTrackerComponent copy() {
-		LodestoneTrackerComponent c = new LodestoneTrackerComponent();
-		c.hasGlobalPosition = hasGlobalPosition;
-		c.dimension = dimension;
-		c.tracked = tracked;
-		if (position != null) c.position = position.copy();
-		return c;
 	}
 
 }

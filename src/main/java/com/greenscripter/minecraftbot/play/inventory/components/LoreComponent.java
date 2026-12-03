@@ -1,8 +1,5 @@
 package com.greenscripter.minecraftbot.play.inventory.components;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import java.io.IOException;
 
 import com.greenscripter.minecraftbot.gameinfo.ComponentData;
@@ -15,33 +12,28 @@ public class LoreComponent extends Component {
 
 	public static final int componentId = ComponentData.get("minecraft:lore");
 
-	public List<NBTComponent> lines = new ArrayList<>();
+	// PrefixedArray LoreComponent [Referenced ? (net/minecraft/network/chat/ComponentSerialization.STREAM_CODEC) [
+	//   Basic ? NBT
+	// ]]
+
+	public NBTComponent[] nbtValue;
 
 	public int id() {
 		return componentId;
 	}
 
 	public void toBytes(MCOutputStream out) throws IOException {
-		out.writeVarInt(lines.size());
-		for (NBTComponent c : lines) {
-			out.writeNBT(c);
+		out.writeVarInt(nbtValue.length);
+		for (int i = 0; i < nbtValue.length; i++) {
+			out.writeNBT(nbtValue[i]);
 		}
 	}
 
 	public void fromBytes(MCInputStream in) throws IOException {
-		lines.clear();
-		int length = in.readVarInt();
-		for (int i = 0; i < length; i++) {
-			lines.add(in.readNBT());
+		nbtValue = new NBTComponent[in.readVarInt()];
+		for (int i = 0; i < nbtValue.length; i++) {
+			nbtValue[i] = in.readNBT();
 		}
-	}
-
-	public LoreComponent copy() {
-		LoreComponent c = new LoreComponent();
-		for (NBTComponent nbt : lines) {
-			c.lines.add(nbt.copy());
-		}
-		return c;
 	}
 
 }

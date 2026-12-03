@@ -11,24 +11,20 @@ public class MaxStackSizeComponent extends Component {
 
 	public static final int componentId = ComponentData.get("minecraft:max_stack_size");
 
-	public int maxStackSize;
+	// Basic MaxStackSizeComponent VARINT
+
+	public int varintValue;
 
 	public int id() {
 		return componentId;
 	}
 
 	public void toBytes(MCOutputStream out) throws IOException {
-		out.writeVarInt(maxStackSize);
+		out.writeVarInt(varintValue);
 	}
 
 	public void fromBytes(MCInputStream in) throws IOException {
-		maxStackSize = in.readVarInt();
-	}
-
-	public MaxStackSizeComponent copy() {
-		MaxStackSizeComponent c = new MaxStackSizeComponent();
-		c.maxStackSize = maxStackSize;
-		return c;
+		varintValue = in.readVarInt();
 	}
 
 }

@@ -11,24 +11,20 @@ public class DamageComponent extends Component {
 
 	public static final int componentId = ComponentData.get("minecraft:damage");
 
-	public int damage;
+	// Basic DamageComponent VARINT
+
+	public int varintValue;
 
 	public int id() {
 		return componentId;
 	}
 
 	public void toBytes(MCOutputStream out) throws IOException {
-		out.writeVarInt(damage);
+		out.writeVarInt(varintValue);
 	}
 
 	public void fromBytes(MCInputStream in) throws IOException {
-		damage = in.readVarInt();
-	}
-
-	public DamageComponent copy() {
-		DamageComponent c = new DamageComponent();
-		c.damage = damage;
-		return c;
+		varintValue = in.readVarInt();
 	}
 
 }

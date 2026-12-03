@@ -1,8 +1,5 @@
 package com.greenscripter.minecraftbot.play.inventory.components;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import java.io.IOException;
 
 import com.greenscripter.minecraftbot.gameinfo.ComponentData;
@@ -14,32 +11,101 @@ public class PotDecorationsComponent extends Component {
 
 	public static final int componentId = ComponentData.get("minecraft:pot_decorations");
 
-	public List<Integer> decorationIds = new ArrayList<>();
+	// Composite PotDecorationsComponent -> {
+	//   Optional ? [Referenced ? (net/minecraft/world/item/ItemStackTemplate.STREAM_CODEC) [
+	//     Composite ItemStackTemplateSub -> {
+	//       Referenced ? (net/minecraft/world/item/Item.STREAM_CODEC) [
+	//         Basic ? VARINT
+	//       ]
+	//       Basic ? VARINT
+	//       Basic ? COMPONENTS
+	//     }
+	//   ]]
+	//   Optional ? [Referenced ? (net/minecraft/world/item/ItemStackTemplate.STREAM_CODEC) [
+	//     Composite ItemStackTemplateSub -> {
+	//       Referenced ? (net/minecraft/world/item/Item.STREAM_CODEC) [
+	//         Basic ? VARINT
+	//       ]
+	//       Basic ? VARINT
+	//       Basic ? COMPONENTS
+	//     }
+	//   ]]
+	//   Optional ? [Referenced ? (net/minecraft/world/item/ItemStackTemplate.STREAM_CODEC) [
+	//     Composite ItemStackTemplateSub -> {
+	//       Referenced ? (net/minecraft/world/item/Item.STREAM_CODEC) [
+	//         Basic ? VARINT
+	//       ]
+	//       Basic ? VARINT
+	//       Basic ? COMPONENTS
+	//     }
+	//   ]]
+	//   Optional ? [Referenced ? (net/minecraft/world/item/ItemStackTemplate.STREAM_CODEC) [
+	//     Composite ItemStackTemplateSub -> {
+	//       Referenced ? (net/minecraft/world/item/Item.STREAM_CODEC) [
+	//         Basic ? VARINT
+	//       ]
+	//       Basic ? VARINT
+	//       Basic ? COMPONENTS
+	//     }
+	//   ]]
+	// }
+
+	public boolean backPresent;
+	public ItemStackTemplateSub backItemStackTemplateSub;
+
+	public boolean leftPresent;
+	public ItemStackTemplateSub leftItemStackTemplateSub;
+
+	public boolean rightPresent;
+	public ItemStackTemplateSub rightItemStackTemplateSub;
+
+	public boolean frontPresent;
+	public ItemStackTemplateSub frontItemStackTemplateSub;
 
 	public int id() {
 		return componentId;
 	}
 
 	public void toBytes(MCOutputStream out) throws IOException {
-		out.writeVarInt(decorationIds.size());
-		for (Integer e : decorationIds) {
-			out.writeVarInt(e);
+		out.writeBoolean(backPresent);
+		if (backPresent) {
+			backItemStackTemplateSub.toBytes(out);
+		}
+		out.writeBoolean(leftPresent);
+		if (leftPresent) {
+			leftItemStackTemplateSub.toBytes(out);
+		}
+		out.writeBoolean(rightPresent);
+		if (rightPresent) {
+			rightItemStackTemplateSub.toBytes(out);
+		}
+		out.writeBoolean(frontPresent);
+		if (frontPresent) {
+			frontItemStackTemplateSub.toBytes(out);
 		}
 	}
 
 	public void fromBytes(MCInputStream in) throws IOException {
-		int length = in.readVarInt();
-		for (int i = 0; i < length; i++) {
-			decorationIds.add(in.readVarInt());
+		backPresent = in.readBoolean();
+		if (backPresent) {
+			backItemStackTemplateSub = new ItemStackTemplateSub();
+			backItemStackTemplateSub.fromBytes(in);
 		}
-	}
-
-	public PotDecorationsComponent copy() {
-		PotDecorationsComponent c = new PotDecorationsComponent();
-		for (Integer e : decorationIds) {
-			c.decorationIds.add(e);
+		leftPresent = in.readBoolean();
+		if (leftPresent) {
+			leftItemStackTemplateSub = new ItemStackTemplateSub();
+			leftItemStackTemplateSub.fromBytes(in);
 		}
-		return c;
+		rightPresent = in.readBoolean();
+		if (rightPresent) {
+			rightItemStackTemplateSub = new ItemStackTemplateSub();
+			rightItemStackTemplateSub.fromBytes(in);
+		}
+		frontPresent = in.readBoolean();
+		if (frontPresent) {
+			frontItemStackTemplateSub = new ItemStackTemplateSub();
+			frontItemStackTemplateSub.fromBytes(in);
+		}
 	}
 
 }

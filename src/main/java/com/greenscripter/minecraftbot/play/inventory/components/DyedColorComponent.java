@@ -11,28 +11,22 @@ public class DyedColorComponent extends Component {
 
 	public static final int componentId = ComponentData.get("minecraft:dyed_color");
 
-	public int color;
-	public boolean showInTooltip = true;
+	// Composite DyedColorComponent -> {
+	//   Basic ? INT
+	// }
+
+	public int rgb;
 
 	public int id() {
 		return componentId;
 	}
 
 	public void toBytes(MCOutputStream out) throws IOException {
-		out.writeInt(color);
-		out.writeBoolean(showInTooltip);
+		out.writeInt(rgb);
 	}
 
 	public void fromBytes(MCInputStream in) throws IOException {
-		color = in.readInt();
-		showInTooltip = in.readBoolean();
-	}
-
-	public DyedColorComponent copy() {
-		DyedColorComponent c = new DyedColorComponent();
-		c.color = color;
-		c.showInTooltip = showInTooltip;
-		return c;
+		rgb = in.readInt();
 	}
 
 }

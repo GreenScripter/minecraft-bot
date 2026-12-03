@@ -28,12 +28,12 @@ public class SetCreativeSlotPacket extends Packet {
 
 	public void toBytes(MCOutputStream out) throws IOException {
 		out.writeShort(slotId);
-		out.writeSlot(slot);
+		out.writeSlotUntrusted(slot);
 	}
 
 	public void fromBytes(MCInputStream in) throws IOException {
 		slotId = in.readShort();
-		slot = in.readSlot();
+		slot = in.readSlot(false);
 	}
 
 }

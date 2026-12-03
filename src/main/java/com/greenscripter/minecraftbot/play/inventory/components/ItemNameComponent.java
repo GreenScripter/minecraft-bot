@@ -12,26 +12,20 @@ public class ItemNameComponent extends Component {
 
 	public static final int componentId = ComponentData.get("minecraft:item_name");
 
-	public NBTComponent itemName;
+	// Basic ItemNameComponent NBT
+
+	public NBTComponent nbtValue;
 
 	public int id() {
 		return componentId;
 	}
 
 	public void toBytes(MCOutputStream out) throws IOException {
-		out.writeNBT(itemName);
+		out.writeNBT(nbtValue);
 	}
 
 	public void fromBytes(MCInputStream in) throws IOException {
-		itemName = in.readNBT();
-	}
-
-	public ItemNameComponent copy() {
-		ItemNameComponent c = new ItemNameComponent();
-		if (itemName != null) {
-			c.itemName = itemName.copy();
-		}
-		return c;
+		nbtValue = in.readNBT();
 	}
 
 }

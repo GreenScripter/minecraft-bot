@@ -1,8 +1,5 @@
 package com.greenscripter.minecraftbot.play.inventory.components;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import java.io.IOException;
 
 import com.greenscripter.minecraftbot.gameinfo.ComponentData;
@@ -14,35 +11,73 @@ public class CanPlaceOnComponent extends Component {
 
 	public static final int componentId = ComponentData.get("minecraft:can_place_on");
 
-	public List<BlockPredicate> predicates = new ArrayList<>();
-	public boolean showInTooltip = true;
+	// Composite CanPlaceOnComponent -> {
+	//   PrefixedArray ? [Referenced ? (net/minecraft/advancements/predicates/BlockPredicate.STREAM_CODEC) [
+	//     Composite BlockPredicateSub -> {
+	//       Optional ? [Basic ? HOLDERSET]
+	//       Optional ? [Referenced ? (net/minecraft/advancements/predicates/StatePropertiesPredicate.STREAM_CODEC) [
+	//         PrefixedArray ? [Referenced ? (net/minecraft/advancements/predicates/StatePropertiesPredicate$PropertyMatcher.STREAM_CODEC) [
+	//           Composite StatePropertiesPredicatePropertyMatcherSub -> {
+	//             Basic ? UTF8
+	//             Referenced ? (net/minecraft/advancements/predicates/StatePropertiesPredicate$ValueMatcher.STREAM_CODEC) [
+	//               Either ? -> {
+	//                 Referenced ? (net/minecraft/advancements/predicates/StatePropertiesPredicate$ExactMatcher.STREAM_CODEC) [
+	//                   Basic ? UTF8
+	//                 ]
+	//                 Referenced ? (net/minecraft/advancements/predicates/StatePropertiesPredicate$RangedMatcher.STREAM_CODEC) [
+	//                   Composite ? -> {
+	//                     Optional ? [Basic ? UTF8]
+	//                     Optional ? [Basic ? UTF8]
+	//                   }
+	//                 ]
+	//               }
+	//             ]
+	//           }
+	//         ]]
+	//       ]]
+	//       Optional ? [Referenced ? (net/minecraft/advancements/predicates/NbtPredicate.STREAM_CODEC) [
+	//         Basic ? NBT
+	//       ]]
+	//       Referenced ? (net/minecraft/advancements/predicates/DataComponentMatchers.STREAM_CODEC) [
+	//         Composite ? -> {
+	//           Referenced ? (net/minecraft/core/component/DataComponentExactPredicate.STREAM_CODEC) [
+	//             PrefixedArray ? [Basic ? COMPONENT]
+	//           ]
+	//           Referenced ? (net/minecraft/core/component/predicates/DataComponentPredicate.STREAM_CODEC) [
+	//             PrefixedArray ? [Referenced ? (net/minecraft/core/component/predicates/DataComponentPredicate.SINGLE_STREAM_CODEC) [
+	//               Referenced ? (net/minecraft/core/component/predicates/DataComponentPredicate$Type.STREAM_CODEC) [
+	//                 Either DataComponentPredicateTypeSub -> {
+	//                   Basic ? VARINT
+	//                   Basic ? VARINT
+	//                 }
+	//               ]
+	//             ]]
+	//           ]
+	//         }
+	//       ]
+	//     }
+	//   ]]
+	// }
+
+	public BlockPredicateSub[] lambdastatic1BlockPredicateSub;
 
 	public int id() {
 		return componentId;
 	}
 
 	public void toBytes(MCOutputStream out) throws IOException {
-		out.writeVarInt(predicates.size());
-		for (BlockPredicate e : predicates) {
-			e.toBytes(out);
+		out.writeVarInt(lambdastatic1BlockPredicateSub.length);
+		for (int i = 0; i < lambdastatic1BlockPredicateSub.length; i++) {
+			lambdastatic1BlockPredicateSub[i].toBytes(out);
 		}
-		out.writeBoolean(showInTooltip);
 	}
 
 	public void fromBytes(MCInputStream in) throws IOException {
-		int length = in.readVarInt();
-		for (int i = 0; i < length; i++) {
-			BlockPredicate e = new BlockPredicate();
-			e.fromBytes(in);
+		lambdastatic1BlockPredicateSub = new BlockPredicateSub[in.readVarInt()];
+		for (int i = 0; i < lambdastatic1BlockPredicateSub.length; i++) {
+			lambdastatic1BlockPredicateSub[i] = new BlockPredicateSub();
+			lambdastatic1BlockPredicateSub[i].fromBytes(in);
 		}
-		showInTooltip = in.readBoolean();
-	}
-
-	public CanPlaceOnComponent copy() {
-		CanPlaceOnComponent c = new CanPlaceOnComponent();
-		c.showInTooltip = showInTooltip;
-		c.predicates.addAll(predicates.stream().map(BlockPredicate::copy).toList());
-		return c;
 	}
 
 }

@@ -5,25 +5,24 @@ import java.io.IOException;
 import com.greenscripter.minecraftbot.utils.data.MCInputStream;
 import com.greenscripter.minecraftbot.utils.data.MCOutputStream;
 
-public class Enchantment {
+public class BlockStateComponentEntry {
 
-	public int id;
-	public int level;
+	// Composite BlockStateComponentEntry -> {
+	//   Basic ? UTF8
+	//   Basic ? UTF8
+	// }
+
+	public String utf8Value;
+	public String utf8Value2;
 
 	public void toBytes(MCOutputStream out) throws IOException {
-		out.writeVarInt(id);
-		out.writeVarInt(level);
+		out.writeString(utf8Value);
+		out.writeString(utf8Value2);
 	}
 
 	public void fromBytes(MCInputStream in) throws IOException {
-		id = in.readVarInt();
-		level = in.readVarInt();
+		utf8Value = in.readString();
+		utf8Value2 = in.readString();
 	}
 
-	public Enchantment copy() {
-		Enchantment e = new Enchantment();
-		e.id = id;
-		e.level = level;
-		return e;
-	}
 }

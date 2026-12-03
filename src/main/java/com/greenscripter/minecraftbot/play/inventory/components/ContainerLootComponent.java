@@ -12,26 +12,20 @@ public class ContainerLootComponent extends Component {
 
 	public static final int componentId = ComponentData.get("minecraft:container_loot");
 
-	public NBTComponent data;
+	// Basic ContainerLootComponent NBT
+
+	public NBTComponent nbtValue;
 
 	public int id() {
 		return componentId;
 	}
 
 	public void toBytes(MCOutputStream out) throws IOException {
-		out.writeNBT(data);
+		out.writeNBT(nbtValue);
 	}
 
 	public void fromBytes(MCInputStream in) throws IOException {
-		data = in.readNBT();
-	}
-
-	public ContainerLootComponent copy() {
-		ContainerLootComponent c = new ContainerLootComponent();
-		if (data != null) {
-			c.data = data.copy();
-		}
-		return c;
+		nbtValue = in.readNBT();
 	}
 
 }

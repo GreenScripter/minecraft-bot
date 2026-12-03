@@ -1,6 +1,5 @@
 package com.greenscripter.minecraftbot.utils.data;
 
-import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
 import java.util.UUID;
@@ -16,6 +15,8 @@ import com.greenscripter.minecraftbot.packet.Packet;
 import com.greenscripter.minecraftbot.play.inventory.Component;
 import com.greenscripter.minecraftbot.play.inventory.Components;
 import com.greenscripter.minecraftbot.play.inventory.Slot;
+import com.greenscripter.minecraftbot.utils.play.OptionallyDirectRegistry;
+import com.greenscripter.minecraftbot.utils.play.OptionallyDirectRegistryEntry;
 import com.greenscripter.minecraftbot.utils.play.Position;
 
 public class MCOutputStream extends DataOutputStream {
@@ -172,6 +173,22 @@ public class MCOutputStream extends DataOutputStream {
 		}
 	}
 
+	public void writeSlotUntrusted(Slot slot) throws IOException {
+		if (!slot.present) {
+			writeVarInt(0);
+			return;
+		}
+		writeVarInt(slot.itemCount);
+		if (slot.itemCount > 0) {
+			writeVarInt(slot.itemId);
+			ByteArrayOutputStream out = new ByteArrayOutputStream();
+			new MCOutputStream(out).writeComponents(slot.getComponents());
+			byte[] b = out.toByteArray();
+			writeVarInt(b.length);
+			write(b);
+		}
+	}
+
 	public void writeComponents(Components c) throws IOException {
 		List<Component> added = c.getAddedComponents();
 		List<Integer> removed = c.getRemovedComponents();
@@ -215,6 +232,12 @@ public class MCOutputStream extends DataOutputStream {
 		}
 	}
 
+	public <T> void writeArray(int size, List<T> items, IOConsumer<T> value) throws IOException {
+		for (int i = 0; i < size; i++) {
+			value.accept(items.get(i));
+		}
+	}
+
 	public <T> void writePrefixedOptional(T item, IOBiConsumer<MCOutputStream, T> value) throws IOException {
 		if (item == null) {
 			writeBoolean(false);
@@ -231,6 +254,27 @@ public class MCOutputStream extends DataOutputStream {
 		}
 		writeBoolean(true);
 		value.accept(item);
+	}
+
+	public void writeOptionallyDirectRegistry(OptionallyDirectRegistry r) throws IOException {
+		if (r.identifier != null) {
+			writeVarInt(0);
+			writeString(r.identifier);
+		} else {
+			writeVarInt(r.values.length + 1);
+			for (int i = 0; i < r.values.length; i++) {
+				writeVarInt(r.values[i]);
+			}
+		}
+	}
+
+	public <T> void writeOptionallyDirectRegistryEntry(OptionallyDirectRegistryEntry<T> r, IOConsumer<T> value) throws IOException {
+		if (r.id == -1) {
+			writeVarInt(0);
+			value.accept(r.value);
+		} else {
+			writeVarInt(r.id + 1);
+		}
 	}
 
 	public OutputStream wrapped() {

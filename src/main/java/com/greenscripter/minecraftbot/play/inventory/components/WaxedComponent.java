@@ -7,9 +7,11 @@ import com.greenscripter.minecraftbot.play.inventory.Component;
 import com.greenscripter.minecraftbot.utils.data.MCInputStream;
 import com.greenscripter.minecraftbot.utils.data.MCOutputStream;
 
-public class HideAdditionalTooltipComponent extends Component {
+public class WaxedComponent extends Component {
 
-	public static final int componentId = ComponentData.get("minecraft:hide_additional_tooltip");
+	public static final int componentId = ComponentData.get("minecraft:waxed");
+
+	// Basic WaxedComponent EMPTY
 
 	public int id() {
 		return componentId;
@@ -18,10 +20,5 @@ public class HideAdditionalTooltipComponent extends Component {
 	public void toBytes(MCOutputStream out) throws IOException {}
 
 	public void fromBytes(MCInputStream in) throws IOException {}
-
-	public HideAdditionalTooltipComponent copy() {
-		HideAdditionalTooltipComponent c = new HideAdditionalTooltipComponent();
-		return c;
-	}
 
 }

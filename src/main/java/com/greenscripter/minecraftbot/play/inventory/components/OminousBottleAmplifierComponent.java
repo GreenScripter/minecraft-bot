@@ -11,24 +11,22 @@ public class OminousBottleAmplifierComponent extends Component {
 
 	public static final int componentId = ComponentData.get("minecraft:ominous_bottle_amplifier");
 
-	public int amplifier;
+	// Composite OminousBottleAmplifierComponent -> {
+	//   Basic ? VARINT
+	// }
+
+	public int value;
 
 	public int id() {
 		return componentId;
 	}
 
 	public void toBytes(MCOutputStream out) throws IOException {
-		out.writeVarInt(amplifier);
+		out.writeVarInt(value);
 	}
 
 	public void fromBytes(MCInputStream in) throws IOException {
-		amplifier = in.readVarInt();
-	}
-
-	public OminousBottleAmplifierComponent copy() {
-		OminousBottleAmplifierComponent c = new OminousBottleAmplifierComponent();
-		c.amplifier = amplifier;
-		return c;
+		value = in.readVarInt();
 	}
 
 }

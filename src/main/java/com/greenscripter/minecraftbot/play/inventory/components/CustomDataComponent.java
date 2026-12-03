@@ -12,26 +12,20 @@ public class CustomDataComponent extends Component {
 
 	public static final int componentId = ComponentData.get("minecraft:custom_data");
 
-	public NBTComponent data;
+	// Basic CustomDataComponent NBT
+
+	public NBTComponent nbtValue;
 
 	public int id() {
 		return componentId;
 	}
 
 	public void toBytes(MCOutputStream out) throws IOException {
-		out.writeNBT(data);
+		out.writeNBT(nbtValue);
 	}
 
 	public void fromBytes(MCInputStream in) throws IOException {
-		data = in.readNBT();
-	}
-
-	public CustomDataComponent copy() {
-		CustomDataComponent c = new CustomDataComponent();
-		if (data != null) {
-			c.data = data.copy();
-		}
-		return c;
+		nbtValue = in.readNBT();
 	}
 
 }

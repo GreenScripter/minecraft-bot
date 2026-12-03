@@ -1,8 +1,5 @@
 package com.greenscripter.minecraftbot.play.inventory.components;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import java.io.IOException;
 
 import com.greenscripter.minecraftbot.gameinfo.ComponentData;
@@ -15,112 +12,68 @@ public class TrimComponent extends Component {
 
 	public static final int componentId = ComponentData.get("minecraft:trim");
 
-	public int materialTrimTypePlusOne = 1;
+	// Composite TrimComponent -> {
+	//   Referenced ? (net/minecraft/world/item/equipment/trim/TrimMaterial.STREAM_CODEC) [
+	//     OptionallyDirect ? [Referenced ? (net/minecraft/world/item/equipment/trim/TrimMaterial.DIRECT_STREAM_CODEC) [
+	//       Composite ? -> {
+	//         Basic ? UTF8
+	//         Referenced ? (net/minecraft/network/chat/ComponentSerialization.STREAM_CODEC) [
+	//           Basic ? NBT
+	//         ]
+	//       }
+	//     ]]
+	//   ]
+	//   Referenced ? (net/minecraft/world/item/equipment/trim/TrimPattern.STREAM_CODEC) [
+	//     OptionallyDirect ? [Referenced ? (net/minecraft/world/item/equipment/trim/TrimPattern.DIRECT_STREAM_CODEC) [
+	//       Composite ? -> {
+	//         Basic ? UTF8
+	//         Referenced ? (net/minecraft/network/chat/ComponentSerialization.STREAM_CODEC) [
+	//           Basic ? NBT
+	//         ]
+	//         Basic ? BOOL
+	//       }
+	//     ]]
+	//   ]
+	// }
 
-	public String assetName;
-	public int ingredient;
-	public float modelIndex;
-	public List<Override> overrides = new ArrayList<>();
-	public NBTComponent description;
-	public int trimPatternTypePlusOne;
-	public String assetName2;
-	public int templateItem;
-	public NBTComponent description2;
-	public boolean decal;
+	public int materialTrimMaterial;
+	public String materialPaletteId;
+	public NBTComponent materialDescription;
 
-	public boolean showInTooltip = true;
+	public int patternTrimPattern;
+	public String patternAssetId;
+	public NBTComponent patternDescription;
+	public boolean patternDecal;
 
 	public int id() {
 		return componentId;
 	}
 
 	public void toBytes(MCOutputStream out) throws IOException {
-		out.writeVarInt(materialTrimTypePlusOne);
-		if (materialTrimTypePlusOne == 0) {
-			out.writeString(assetName);
-			out.writeVarInt(ingredient);
-			out.writeFloat(modelIndex);
-			out.writeVarInt(overrides.size());
-			for (Override e : overrides) {
-				e.toBytes(out);
-			}
-			out.writeNBT(description);
+		out.writeVarInt(materialTrimMaterial + 1);
+		if (materialTrimMaterial == -1) {
+			out.writeString(materialPaletteId);
+			out.writeNBT(materialDescription);
 		}
-		out.writeVarInt(trimPatternTypePlusOne);
-		if (trimPatternTypePlusOne == 0) {
-			out.writeString(assetName2);
-			out.writeVarInt(templateItem);
-			out.writeNBT(description2);
-			out.writeBoolean(decal);
+		out.writeVarInt(patternTrimPattern + 1);
+		if (patternTrimPattern == -1) {
+			out.writeString(patternAssetId);
+			out.writeNBT(patternDescription);
+			out.writeBoolean(patternDecal);
 		}
-		out.writeBoolean(showInTooltip);
 	}
 
 	public void fromBytes(MCInputStream in) throws IOException {
-		materialTrimTypePlusOne = in.readVarInt();
-		if (materialTrimTypePlusOne == 0) {
-			assetName = in.readString();
-			ingredient = in.readVarInt();
-			modelIndex = in.readFloat();
-			int length = in.readVarInt();
-			for (int i = 0; i < length; i++) {
-				Override e = new Override();
-				e.fromBytes(in);
-				overrides.add(e);
-			}
-			description = in.readNBT();
+		materialTrimMaterial = in.readVarInt() - 1;
+		if (materialTrimMaterial == -1) {
+			materialPaletteId = in.readString();
+			materialDescription = in.readNBT();
 		}
-		trimPatternTypePlusOne = in.readVarInt();
-		if (trimPatternTypePlusOne == 0) {
-			assetName2 = in.readString();
-			templateItem = in.readVarInt();
-			description2 = in.readNBT();
-			decal = in.readBoolean();
-		}
-		showInTooltip = in.readBoolean();
-	}
-
-	public TrimComponent copy() {
-		TrimComponent c = new TrimComponent();
-		c.materialTrimTypePlusOne = materialTrimTypePlusOne;
-		c.assetName = assetName;
-		c.ingredient = ingredient;
-		c.modelIndex = modelIndex;
-		if (description != null) c.description = description.copy();
-		c.trimPatternTypePlusOne = trimPatternTypePlusOne;
-		c.assetName2 = assetName2;
-		c.templateItem = templateItem;
-		if (description2 != null) c.description2 = description2.copy();
-		c.decal = decal;
-		c.showInTooltip = showInTooltip;
-
-		for (Override e : overrides) {
-			c.overrides.add(e.copy());
-		}
-		return c;
-	}
-
-	public static class Override {
-
-		public NBTComponent content;
-		public NBTComponent filteredContent;
-
-		public void toBytes(MCOutputStream out) throws IOException {
-			out.writeNBT(content);
-			out.writeBoolean(filteredContent != null);
-			if (filteredContent != null) out.writeNBT(filteredContent);
-		}
-
-		public void fromBytes(MCInputStream in) throws IOException {
-			content = in.readNBT();
-			if (in.readBoolean()) filteredContent = in.readNBT();
-		}
-
-		public Override copy() {
-			Override e = new Override();
-			e.content = content.copy();
-			if (filteredContent != null) e.filteredContent = filteredContent.copy();
-			return e;
+		patternTrimPattern = in.readVarInt() - 1;
+		if (patternTrimPattern == -1) {
+			patternAssetId = in.readString();
+			patternDescription = in.readNBT();
+			patternDecal = in.readBoolean();
 		}
 	}
 

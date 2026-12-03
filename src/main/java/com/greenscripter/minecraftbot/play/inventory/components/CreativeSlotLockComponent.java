@@ -11,6 +11,8 @@ public class CreativeSlotLockComponent extends Component {
 
 	public static final int componentId = ComponentData.get("minecraft:creative_slot_lock");
 
+	// Basic CreativeSlotLockComponent EMPTY
+
 	public int id() {
 		return componentId;
 	}
@@ -18,10 +20,5 @@ public class CreativeSlotLockComponent extends Component {
 	public void toBytes(MCOutputStream out) throws IOException {}
 
 	public void fromBytes(MCInputStream in) throws IOException {}
-
-	public CreativeSlotLockComponent copy() {
-		CreativeSlotLockComponent c = new CreativeSlotLockComponent();
-		return c;
-	}
 
 }

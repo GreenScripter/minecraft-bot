@@ -7,28 +7,24 @@ import com.greenscripter.minecraftbot.play.inventory.Component;
 import com.greenscripter.minecraftbot.utils.data.MCInputStream;
 import com.greenscripter.minecraftbot.utils.data.MCOutputStream;
 
-public class MapColorComponent extends Component {
+public class MooshroomVariantComponent extends Component {
 
-	public static final int componentId = ComponentData.get("minecraft:map_color");
+	public static final int componentId = ComponentData.get("minecraft:mooshroom/variant");
 
-	public int color;
+	// Basic MooshroomVariantComponent VARINT
+
+	public int varintValue;
 
 	public int id() {
 		return componentId;
 	}
 
 	public void toBytes(MCOutputStream out) throws IOException {
-		out.writeInt(color);
+		out.writeVarInt(varintValue);
 	}
 
 	public void fromBytes(MCInputStream in) throws IOException {
-		color = in.readInt();
-	}
-
-	public MapColorComponent copy() {
-		MapColorComponent c = new MapColorComponent();
-		c.color = color;
-		return c;
+		varintValue = in.readVarInt();
 	}
 
 }

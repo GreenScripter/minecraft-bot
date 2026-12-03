@@ -1,13 +1,9 @@
 package com.greenscripter.minecraftbot.play.inventory.components;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import java.io.IOException;
 
 import com.greenscripter.minecraftbot.gameinfo.ComponentData;
 import com.greenscripter.minecraftbot.play.inventory.Component;
-import com.greenscripter.minecraftbot.play.inventory.Slot;
 import com.greenscripter.minecraftbot.utils.data.MCInputStream;
 import com.greenscripter.minecraftbot.utils.data.MCOutputStream;
 
@@ -15,32 +11,35 @@ public class BundleContentsComponent extends Component {
 
 	public static final int componentId = ComponentData.get("minecraft:bundle_contents");
 
-	public List<Slot> slots = new ArrayList<>();
+	// PrefixedArray BundleContentsComponent [Referenced ? (net/minecraft/world/item/ItemStackTemplate.STREAM_CODEC) [
+	//   Composite ItemStackTemplateSub -> {
+	//     Referenced ? (net/minecraft/world/item/Item.STREAM_CODEC) [
+	//       Basic ? VARINT
+	//     ]
+	//     Basic ? VARINT
+	//     Basic ? COMPONENTS
+	//   }
+	// ]]
+
+	public ItemStackTemplateSub[] itemStackTemplateSub;
 
 	public int id() {
 		return componentId;
 	}
 
 	public void toBytes(MCOutputStream out) throws IOException {
-		out.writeVarInt(slots.size());
-		for (Slot e : slots) {
-			out.writeSlot(e);
+		out.writeVarInt(itemStackTemplateSub.length);
+		for (int i = 0; i < itemStackTemplateSub.length; i++) {
+			itemStackTemplateSub[i].toBytes(out);
 		}
 	}
 
 	public void fromBytes(MCInputStream in) throws IOException {
-		int length = in.readVarInt();
-		for (int i = 0; i < length; i++) {
-			slots.add(in.readSlot());
+		itemStackTemplateSub = new ItemStackTemplateSub[in.readVarInt()];
+		for (int i = 0; i < itemStackTemplateSub.length; i++) {
+			itemStackTemplateSub[i] = new ItemStackTemplateSub();
+			itemStackTemplateSub[i].fromBytes(in);
 		}
-	}
-
-	public BundleContentsComponent copy() {
-		BundleContentsComponent c = new BundleContentsComponent();
-		for (Slot e : slots) {
-			c.slots.add(e.copy());
-		}
-		return c;
 	}
 
 }

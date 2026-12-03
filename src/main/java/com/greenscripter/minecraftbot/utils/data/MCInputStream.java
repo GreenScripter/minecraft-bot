@@ -18,6 +18,8 @@ import com.greenscripter.minecraftbot.packet.UnknownPacket;
 import com.greenscripter.minecraftbot.play.inventory.Component;
 import com.greenscripter.minecraftbot.play.inventory.Components;
 import com.greenscripter.minecraftbot.play.inventory.Slot;
+import com.greenscripter.minecraftbot.utils.play.OptionallyDirectRegistry;
+import com.greenscripter.minecraftbot.utils.play.OptionallyDirectRegistryEntry;
 import com.greenscripter.minecraftbot.utils.play.Position;
 
 @SuppressWarnings("resource")
@@ -188,11 +190,18 @@ public class MCInputStream extends DataInputStream {
 	}
 
 	public Slot readSlot() throws IOException {
+		return readSlot(true);
+	}
+
+	public Slot readSlot(boolean trusted) throws IOException {
 		Slot slot = new Slot();
 		slot.itemCount = readVarInt();
 		slot.present = slot.itemCount != 0;
 		if (slot.present) {
 			slot.itemId = readVarInt();
+			// Vanilla sometimes length prefixes.
+			// Of course it's only on creative set slot, so it's utterly useless.
+			if (!trusted) readVarInt();
 			slot.setComponents(readComponents());
 		}
 		return slot;
@@ -249,6 +258,14 @@ public class MCInputStream extends DataInputStream {
 		return items;
 	}
 
+	public <T> List<T> readArray(int length, IOSupplier<T> value) throws IOException {
+		List<T> items = new ArrayList<>();
+		for (int i = 0; i < length; i++) {
+			items.add(value.get());
+		}
+		return items;
+	}
+
 	public <T> T readPrefixedOptional(IOFunction<MCInputStream, T> value) throws IOException {
 		if (readBoolean()) {
 			return value.apply(this);
@@ -261,6 +278,29 @@ public class MCInputStream extends DataInputStream {
 			return value.get();
 		}
 		return null;
+	}
+
+	public OptionallyDirectRegistry readOptionallyDirectRegistry() throws IOException {
+		OptionallyDirectRegistry r = new OptionallyDirectRegistry();
+		int length = readVarInt() - 1;
+		if (length == -1) {
+			r.identifier = readString();
+		} else {
+			r.values = new int[length];
+			for (int i = 0; i < r.values.length; i++) {
+				r.values[i] = readVarInt();
+			}
+		}
+		return r;
+	}
+
+	public <T> OptionallyDirectRegistryEntry<T> readOptionallyDirectRegistryEntry(IOSupplier<T> value) throws IOException {
+		OptionallyDirectRegistryEntry<T> r = new OptionallyDirectRegistryEntry<>();
+		r.id = readVarInt() - 1;
+		if (r.id == -1) {
+			r.value = value.get();
+		}
+		return r;
 	}
 
 	public InputStream wrapped() {

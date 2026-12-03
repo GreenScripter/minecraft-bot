@@ -11,24 +11,14 @@ public class UnbreakableComponent extends Component {
 
 	public static final int componentId = ComponentData.get("minecraft:unbreakable");
 
-	public boolean unbreakable;
+	// Basic UnbreakableComponent EMPTY
 
 	public int id() {
 		return componentId;
 	}
 
-	public void toBytes(MCOutputStream out) throws IOException {
-		out.writeBoolean(unbreakable);
-	}
+	public void toBytes(MCOutputStream out) throws IOException {}
 
-	public void fromBytes(MCInputStream in) throws IOException {
-		unbreakable = in.readBoolean();
-	}
-
-	public UnbreakableComponent copy() {
-		UnbreakableComponent c = new UnbreakableComponent();
-		c.unbreakable = unbreakable;
-		return c;
-	}
+	public void fromBytes(MCInputStream in) throws IOException {}
 
 }

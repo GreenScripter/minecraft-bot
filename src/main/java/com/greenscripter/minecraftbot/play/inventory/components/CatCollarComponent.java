@@ -7,21 +7,24 @@ import com.greenscripter.minecraftbot.play.inventory.Component;
 import com.greenscripter.minecraftbot.utils.data.MCInputStream;
 import com.greenscripter.minecraftbot.utils.data.MCOutputStream;
 
-public class HideTooltipComponent extends Component {
+public class CatCollarComponent extends Component {
 
-	public static final int componentId = ComponentData.get("minecraft:hide_tooltip");
+	public static final int componentId = ComponentData.get("minecraft:cat/collar");
+
+	// Basic CatCollarComponent VARINT
+
+	public int varintValue;
 
 	public int id() {
 		return componentId;
 	}
 
-	public void toBytes(MCOutputStream out) throws IOException {}
+	public void toBytes(MCOutputStream out) throws IOException {
+		out.writeVarInt(varintValue);
+	}
 
-	public void fromBytes(MCInputStream in) throws IOException {}
-
-	public HideTooltipComponent copy() {
-		HideTooltipComponent c = new HideTooltipComponent();
-		return c;
+	public void fromBytes(MCInputStream in) throws IOException {
+		varintValue = in.readVarInt();
 	}
 
 }

@@ -1,8 +1,5 @@
 package com.greenscripter.minecraftbot.play.inventory.components;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import java.io.IOException;
 
 import com.greenscripter.minecraftbot.gameinfo.ComponentData;
@@ -14,8 +11,27 @@ public class FireworksComponent extends Component {
 
 	public static final int componentId = ComponentData.get("minecraft:fireworks");
 
+	// Composite FireworksComponent -> {
+	//   Basic ? VARINT
+	//   PrefixedArray ? [Referenced ? (net/minecraft/world/item/component/FireworkExplosion.STREAM_CODEC) [
+	//     Composite FireworkExplosionSub -> {
+	//       Referenced ? (net/minecraft/world/item/component/FireworkExplosion$Shape.STREAM_CODEC) [
+	//         Basic ? VARINT
+	//       ]
+	//       Referenced ? (net/minecraft/world/item/component/FireworkExplosion.COLOR_LIST_STREAM_CODEC) [
+	//         PrefixedArray ? [Basic ? INT]
+	//       ]
+	//       Referenced ? (net/minecraft/world/item/component/FireworkExplosion.COLOR_LIST_STREAM_CODEC) [
+	//         PrefixedArray ? [Basic ? INT]
+	//       ]
+	//       Basic ? BOOL
+	//       Basic ? BOOL
+	//     }
+	//   ]]
+	// }
+
 	public int flightDuration;
-	public List<FireworkExplosion> explosions = new ArrayList<>();
+	public FireworkExplosionSub[] explosionsFireworkExplosionSub;
 
 	public int id() {
 		return componentId;
@@ -23,29 +39,19 @@ public class FireworksComponent extends Component {
 
 	public void toBytes(MCOutputStream out) throws IOException {
 		out.writeVarInt(flightDuration);
-		out.writeInt(explosions.size());
-		for (FireworkExplosion f : explosions) {
-			f.toBytes(out);
+		out.writeVarInt(explosionsFireworkExplosionSub.length);
+		for (int i = 0; i < explosionsFireworkExplosionSub.length; i++) {
+			explosionsFireworkExplosionSub[i].toBytes(out);
 		}
 	}
 
 	public void fromBytes(MCInputStream in) throws IOException {
 		flightDuration = in.readVarInt();
-		int length = in.readVarInt();
-		for (int i = 0; i < length; i++) {
-			FireworkExplosion e = new FireworkExplosion();
-			e.fromBytes(in);
-			explosions.add(e);
+		explosionsFireworkExplosionSub = new FireworkExplosionSub[in.readVarInt()];
+		for (int i = 0; i < explosionsFireworkExplosionSub.length; i++) {
+			explosionsFireworkExplosionSub[i] = new FireworkExplosionSub();
+			explosionsFireworkExplosionSub[i].fromBytes(in);
 		}
-	}
-
-	public FireworksComponent copy() {
-		FireworksComponent c = new FireworksComponent();
-		c.flightDuration = flightDuration;
-		for (var f : explosions) {
-			c.explosions.add(f.copy());
-		}
-		return c;
 	}
 
 }

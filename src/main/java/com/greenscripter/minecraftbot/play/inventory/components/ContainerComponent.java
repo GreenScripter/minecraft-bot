@@ -1,13 +1,9 @@
 package com.greenscripter.minecraftbot.play.inventory.components;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import java.io.IOException;
 
 import com.greenscripter.minecraftbot.gameinfo.ComponentData;
 import com.greenscripter.minecraftbot.play.inventory.Component;
-import com.greenscripter.minecraftbot.play.inventory.Slot;
 import com.greenscripter.minecraftbot.utils.data.MCInputStream;
 import com.greenscripter.minecraftbot.utils.data.MCOutputStream;
 
@@ -15,32 +11,35 @@ public class ContainerComponent extends Component {
 
 	public static final int componentId = ComponentData.get("minecraft:container");
 
-	public List<Slot> slots = new ArrayList<>();
+	// PrefixedArray ContainerComponent [Optional ContainerComponentEntry [Referenced ? (net/minecraft/world/item/ItemStackTemplate.STREAM_CODEC) [
+	//   Composite ItemStackTemplateSub -> {
+	//     Referenced ? (net/minecraft/world/item/Item.STREAM_CODEC) [
+	//       Basic ? VARINT
+	//     ]
+	//     Basic ? VARINT
+	//     Basic ? COMPONENTS
+	//   }
+	// ]]]
+
+	public ContainerComponentEntry[] containerComponentEntry;
 
 	public int id() {
 		return componentId;
 	}
 
 	public void toBytes(MCOutputStream out) throws IOException {
-		out.writeVarInt(slots.size());
-		for (Slot e : slots) {
-			out.writeSlot(e);
+		out.writeVarInt(containerComponentEntry.length);
+		for (int i = 0; i < containerComponentEntry.length; i++) {
+			containerComponentEntry[i].toBytes(out);
 		}
 	}
 
 	public void fromBytes(MCInputStream in) throws IOException {
-		int length = in.readVarInt();
-		for (int i = 0; i < length; i++) {
-			slots.add(in.readSlot());
+		containerComponentEntry = new ContainerComponentEntry[in.readVarInt()];
+		for (int i = 0; i < containerComponentEntry.length; i++) {
+			containerComponentEntry[i] = new ContainerComponentEntry();
+			containerComponentEntry[i].fromBytes(in);
 		}
-	}
-
-	public ContainerComponent copy() {
-		ContainerComponent c = new ContainerComponent();
-		for (Slot e : slots) {
-			c.slots.add(e);
-		}
-		return c;
 	}
 
 }

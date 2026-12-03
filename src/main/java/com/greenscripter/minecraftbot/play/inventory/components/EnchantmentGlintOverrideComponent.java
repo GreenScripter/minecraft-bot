@@ -11,24 +11,20 @@ public class EnchantmentGlintOverrideComponent extends Component {
 
 	public static final int componentId = ComponentData.get("minecraft:enchantment_glint_override");
 
-	public boolean hasGlint;
+	// Basic EnchantmentGlintOverrideComponent BOOL
+
+	public boolean boolValue;
 
 	public int id() {
 		return componentId;
 	}
 
 	public void toBytes(MCOutputStream out) throws IOException {
-		out.writeBoolean(hasGlint);
+		out.writeBoolean(boolValue);
 	}
 
 	public void fromBytes(MCInputStream in) throws IOException {
-		hasGlint = in.readBoolean();
-	}
-
-	public EnchantmentGlintOverrideComponent copy() {
-		EnchantmentGlintOverrideComponent c = new EnchantmentGlintOverrideComponent();
-		c.hasGlint = hasGlint;
-		return c;
+		boolValue = in.readBoolean();
 	}
 
 }

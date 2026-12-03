@@ -1,5 +1,6 @@
 package com.greenscripter.minecraftbot.play.inventory;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -16,7 +17,25 @@ public abstract class Component {
 
 	public abstract void fromBytes(MCInputStream in) throws IOException;
 
-	public abstract Component copy();
+	public Component createInstance() {
+		try {
+			return this.getClass().getConstructor().newInstance();
+		} catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	public Component copy() {
+		ByteArrayOutputStream out = new ByteArrayOutputStream();
+		try {
+			toBytes(new MCOutputStream(out));
+			var copy = createInstance();
+			copy.fromBytes(new MCInputStream(new ByteArrayInputStream(out.toByteArray())));
+			return copy;
+		} catch (IOException e) {
+			throw new RuntimeException(e);
+		}
+	}
 
 	public int hashCode() {
 		return id() * 31;

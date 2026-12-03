@@ -12,26 +12,20 @@ public class BucketEntityDataComponent extends Component {
 
 	public static final int componentId = ComponentData.get("minecraft:bucket_entity_data");
 
-	public NBTComponent data;
+	// Basic BucketEntityDataComponent NBT
+
+	public NBTComponent nbtValue;
 
 	public int id() {
 		return componentId;
 	}
 
 	public void toBytes(MCOutputStream out) throws IOException {
-		out.writeNBT(data);
+		out.writeNBT(nbtValue);
 	}
 
 	public void fromBytes(MCInputStream in) throws IOException {
-		data = in.readNBT();
-	}
-
-	public BucketEntityDataComponent copy() {
-		BucketEntityDataComponent c = new BucketEntityDataComponent();
-		if (data != null) {
-			c.data = data.copy();
-		}
-		return c;
+		nbtValue = in.readNBT();
 	}
 
 }

@@ -8,6 +8,7 @@ import com.greenscripter.minecraftbot.AsyncSwarmController;
 import com.greenscripter.minecraftbot.ServerConnection;
 import com.greenscripter.minecraftbot.gameinfo.BlockStates;
 import com.greenscripter.minecraftbot.packet.c2s.play.ClientInfoPacket;
+import com.greenscripter.minecraftbot.play.data.InventoryData;
 import com.greenscripter.minecraftbot.play.data.PlayData;
 import com.greenscripter.minecraftbot.play.data.WorldData;
 import com.greenscripter.minecraftbot.play.handler.PlayHandler;
@@ -59,6 +60,7 @@ public class TreeBot {
 				if (sc2.getData(WorldData.class).world == null) return;
 				//				long startTick = System.currentTimeMillis();
 				state.tick();
+				System.out.println(sc.getData(InventoryData.class).inv);
 				//				if (System.currentTimeMillis() - startTick > 10) {
 				//					state.printProfiler();
 				//				}
@@ -66,7 +68,7 @@ public class TreeBot {
 			}));
 		};
 		controller.start();
-		controller.connect(100, 40);
+		controller.connect(1, 40);
 
 	}
 

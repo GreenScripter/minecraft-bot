@@ -7,21 +7,24 @@ import com.greenscripter.minecraftbot.play.inventory.Component;
 import com.greenscripter.minecraftbot.utils.data.MCInputStream;
 import com.greenscripter.minecraftbot.utils.data.MCOutputStream;
 
-public class FireResistantComponent extends Component {
+public class PigVariantComponent extends Component {
 
-	public static final int componentId = ComponentData.get("minecraft:fire_resistant");
+	public static final int componentId = ComponentData.get("minecraft:pig/variant");
+
+	// Basic PigVariantComponent VARINT
+
+	public int varintValue;
 
 	public int id() {
 		return componentId;
 	}
 
-	public void toBytes(MCOutputStream out) throws IOException {}
+	public void toBytes(MCOutputStream out) throws IOException {
+		out.writeVarInt(varintValue);
+	}
 
-	public void fromBytes(MCInputStream in) throws IOException {}
-
-	public FireResistantComponent copy() {
-		FireResistantComponent c = new FireResistantComponent();
-		return c;
+	public void fromBytes(MCInputStream in) throws IOException {
+		varintValue = in.readVarInt();
 	}
 
 }

@@ -7,28 +7,24 @@ import com.greenscripter.minecraftbot.play.inventory.Component;
 import com.greenscripter.minecraftbot.utils.data.MCInputStream;
 import com.greenscripter.minecraftbot.utils.data.MCOutputStream;
 
-public class MapIDComponent extends Component {
+public class MapIdComponent extends Component {
 
 	public static final int componentId = ComponentData.get("minecraft:map_id");
 
-	public int mapId;
+	// Basic MapIdComponent VARINT
+
+	public int varintValue;
 
 	public int id() {
 		return componentId;
 	}
 
 	public void toBytes(MCOutputStream out) throws IOException {
-		out.writeVarInt(mapId);
+		out.writeVarInt(varintValue);
 	}
 
 	public void fromBytes(MCInputStream in) throws IOException {
-		mapId = in.readVarInt();
-	}
-
-	public MapIDComponent copy() {
-		MapIDComponent c = new MapIDComponent();
-		c.mapId = mapId;
-		return c;
+		varintValue = in.readVarInt();
 	}
 
 }
